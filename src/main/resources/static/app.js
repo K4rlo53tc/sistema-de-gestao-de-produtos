@@ -4,6 +4,36 @@
 // ============================================================
 
 const API = "/api/produtos";
+
+// ---------- Sessão (JWT) ----------
+function sair() {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+}
+
+// Sem token, não há nada para ver aqui
+if (!localStorage.getItem("token")) {
+    sair();
+}
+
+// Igual ao fetch, mas envia o token. Se o servidor responder 401
+// (token expirado ou inválido), termina a sessão e volta ao login.
+async function api(url, opcoes = {}) {
+    const resposta = await fetch(url, {
+        ...opcoes,
+        headers: {
+            ...(opcoes.headers || {}),
+            "Authorization": "Bearer " + localStorage.getItem("token")
+        }
+    });
+
+    if (resposta.status === 401) {
+        sair();
+        throw new Error("Sessão expirada");
+    }
+    return resposta;
+}
+
 const TAMANHO_PAGINA = 5;
 
 // ---------- Elementos da página (seleccionados uma só vez) ----------
@@ -153,7 +183,7 @@ function desenharTabela() {
 // LISTAR (GET), uma página de cada vez
 async function carregarProdutos() {
     try {
-        const resposta = await fetch(API + "?page=" + paginaAtual + "&size=" + TAMANHO_PAGINA);
+        const resposta = await api(API + "?page=" + paginaAtual + "&size=" + TAMANHO_PAGINA);
         if (!resposta.ok) {
             await tratarErro(resposta);
             return;
@@ -198,7 +228,7 @@ async function guardarProduto(event) {
     };
 
     try {
-        const resposta = await fetch(editar ? API + "/" + id : API, {
+        const resposta = await api(editar ? API + "/" + id : API, {
             method: editar ? "PUT" : "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(produto)
@@ -222,7 +252,7 @@ async function excluirProduto(id, nome) {
     if (!confirm('Excluir o produto "' + nome + '"?')) return;
 
     try {
-        const resposta = await fetch(API + "/" + id, { method: "DELETE" });
+        const resposta = await api(API + "/" + id, { method: "DELETE" });
 
         if (!resposta.ok) {
             await tratarErro(resposta);
@@ -288,3 +318,4 @@ btnSeguinte.addEventListener("click", () => {
 
 // ---------- Arranque ----------
 carregarProdutos();
+document.getElementById("btn-sair").addEventListener("click", sair);

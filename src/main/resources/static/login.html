@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar - Gestão de Produtos</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login { max-width: 400px; margin: 4rem auto; }
+    </style>
+</head>
+<body>
+<main class="login">
+    <h1>Gestão de Produtos</h1>
+
+    <section class="cartao">
+        <h2>Entrar</h2>
+
+        <form id="form-login" novalidate>
+            <label class="larga">Utilizador
+                <input type="text" id="username" maxlength="50" autocomplete="username" required>
+            </label>
+            <label class="larga">Password
+                <input type="password" id="password" maxlength="72" autocomplete="current-password" required>
+            </label>
+
+            <div class="botoes larga">
+                <button type="submit" id="btn-entrar">Entrar</button>
+                <button type="button" id="btn-registar" class="secundario">Criar conta</button>
+            </div>
+        </form>
+
+        <p id="mensagem" role="alert"></p>
+    </section>
+</main>
+
+<script src="login.js"></script>
+</body>
+</html>

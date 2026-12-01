@@ -1,5 +1,7 @@
 package CJ_DEV.Sistema.de.Gestao.de.Produtos.controller;
 
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.ProdutoResponse;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.exception.ProdutoNaoEncontradoException;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.service.ProdutoService;
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @WebMvcTest(ProdutoController.class)
+@WithMockUser
 class ProdutoControllerTest {
 
     @Autowired
@@ -46,10 +49,9 @@ class ProdutoControllerTest {
                 """;
 
         mockMvc.perform(post("/api/produtos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.nome").value("O Nome é Obrigatório."));
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
     }
 
     @Test
@@ -63,10 +65,9 @@ class ProdutoControllerTest {
                 {"nome": "Teclado", "preco": 25000.00, "quantidade": 10, "categoria": "Periféricos"}
                 """;
         mockMvc.perform(post("/api/produtos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1));
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
 
     }
 

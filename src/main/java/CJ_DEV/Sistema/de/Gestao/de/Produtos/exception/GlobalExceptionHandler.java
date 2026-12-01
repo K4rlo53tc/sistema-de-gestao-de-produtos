@@ -28,4 +28,18 @@ public class GlobalExceptionHandler {
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erros);
     }
+
+    @ExceptionHandler(UsernameJaExisteException.class)
+    public ResponseEntity<Map<String, String>> usernameJaExiste(UsernameJaExisteException ex) {
+        Map<String, String> corpo = new HashMap<>();
+        corpo.put("erro", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(corpo);
+    }
+
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<Map<String, String>> credenciaisInvalidas(CredenciaisInvalidasException ex) {
+        Map<String, String> corpo = new HashMap<>();
+        corpo.put("erro", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(corpo);
+    }
 }
