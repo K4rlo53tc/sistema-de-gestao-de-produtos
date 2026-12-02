@@ -34,6 +34,20 @@ async function api(url, opcoes = {}) {
     return resposta;
 }
 
+// Lê o papel dentro do token (o payload é a parte do meio, em base64).
+// Serve só para a interface: quem manda é sempre o backend.
+function papelDoUtilizador() {
+    try {
+        const payload = localStorage.getItem("token").split(".")[1];
+        const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+        return JSON.parse(json).papel;
+    } catch (e) {
+        return null;
+    }
+}
+
+const ehAdmin = papelDoUtilizador() === "ADMIN";
+
 const TAMANHO_PAGINA = 5;
 
 // ---------- Elementos da página (seleccionados uma só vez) ----------
@@ -167,7 +181,7 @@ function desenharTabela() {
         btnExcluir.addEventListener("click", () => excluirProduto(p.id, p.nome));
 
         acoes.appendChild(btnEditar);
-        acoes.appendChild(btnExcluir);
+        if (ehAdmin) acoes.appendChild(btnExcluir);
         tr.appendChild(acoes);
 
         tbody.appendChild(tr);

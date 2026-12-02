@@ -3,7 +3,7 @@ package CJ_DEV.Sistema.de.Gestao.de.Produtos.service;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.LoginRequest;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.RegistoRequest;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.TokenResponse;
-import CJ_DEV.Sistema.de.Gestao.de.Produtos.enums.Papel;
+import CJ_DEV.Sistema.de.Gestao.de.Produtos.model.enums.Papel;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.exception.CredenciaisInvalidasException;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.exception.UsernameJaExisteException;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.model.Utilizador;
