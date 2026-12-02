@@ -1,6 +1,6 @@
 package CJ_DEV.Sistema.de.Gestao.de.Produtos.model;
 
-import CJ_DEV.Sistema.de.Gestao.de.Produtos.enums.Papel;
+import CJ_DEV.Sistema.de.Gestao.de.Produtos.model.enums.Papel;
 import jakarta.persistence.*;
 import lombok.*;
 
