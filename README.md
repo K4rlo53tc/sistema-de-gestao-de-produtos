@@ -2,12 +2,13 @@
 
 ![CI](https://github.com/K4rlo53tc/sistema-de-gestao-de-produtos/actions/workflows/ci.yml/badge.svg)
 
-API REST para gerir produtos (cadastrar, listar, editar e excluir), com um frontend simples em HTML, CSS e JavaScript servido pelo próprio Spring Boot.
+API REST para gerir produtos (cadastrar, listar, editar e excluir), protegida com autenticação JWT, e com um frontend simples em HTML, CSS e JavaScript servido pelo próprio Spring Boot.
 
 ## Tecnologias
 
 - Java 21
 - Spring Boot (Web, Data JPA, Validation)
+- Spring Security e JWT (OAuth2 Resource Server)
 - PostgreSQL
 - Flyway
 - Gradle
@@ -25,14 +26,15 @@ API REST para gerir produtos (cadastrar, listar, editar e excluir), com um front
    CREATE DATABASE db_sistema_gestao_produtos;
    ```
 
-3. A tabela é criada automaticamente pelo Flyway no arranque (migrações em `src/main/resources/db/migration`). O perfil `dev` é o activo por defeito, com utilizador e password `postgres`. Para outras credenciais, definir `DB_USER` e `DB_PASSWORD`; para produção, `SPRING_PROFILES_ACTIVE=prod`.
-4. Arrancar a aplicação:
+3. As tabelas são criadas automaticamente pelo Flyway no arranque (migrações em `src/main/resources/db/migration`). O perfil `dev` é o activo por defeito, com utilizador e password `postgres`. Para outras credenciais, definir `DB_USER` e `DB_PASSWORD`; para produção, `SPRING_PROFILES_ACTIVE=prod`.
+4. Em produção, definir também `JWT_SECRET` com pelo menos 32 caracteres. Em `dev` existe um valor por defeito, que nunca deve ser usado em produção.
+5. Arrancar a aplicação:
 
    ```bash
    ./gradlew bootRun
    ```
 
-5. Abrir `http://localhost:8080/` no browser.
+6. Abrir `http://localhost:8080/` no browser, criar uma conta no ecrã de login e entrar.
 
 ## Testes
 
@@ -42,7 +44,34 @@ API REST para gerir produtos (cadastrar, listar, editar e excluir), com um front
 
 Testes unitários do `ProdutoService` (JUnit 5 e Mockito) e do `ProdutoController` (`@WebMvcTest` e `MockMvc`). O GitHub Actions corre-os a cada `push`.
 
-## Endpoints
+## Autenticação
+
+A API usa tokens JWT (HS256, validade de 60 minutos). As passwords são guardadas com BCrypt. Todos os endpoints `/api/produtos` exigem o cabeçalho:
+
+```
+Authorization: Bearer <token>
+```
+
+| Método | URL | Descrição |
+|--------|-----|-----------|
+| POST | `/api/auth/registar` | Criar conta (devolve 201) |
+| POST | `/api/auth/login` | Autenticar (devolve o token) |
+
+Exemplo de corpo (registar e login):
+
+```json
+{ "username": "cj", "password": "123456" }
+```
+
+Resposta do login:
+
+```json
+{ "token": "eyJhbGciOiJIUzI1NiJ9..." }
+```
+
+No frontend, o token fica guardado no `localStorage` e é enviado em cada pedido. Se expirar, o utilizador volta ao ecrã de login.
+
+## Endpoints de produtos
 
 | Método | URL | Descrição |
 |--------|-----|-----------|
@@ -75,22 +104,35 @@ A listagem devolve uma página: `content` (os produtos), `totalElements`, `total
   { "nome": "O Nome é Obrigatório.", "preco": "O Preço deve ser superior a zero." }
   ```
 
+- `401 Unauthorized`: token em falta ou inválido, ou credenciais erradas no login.
+
+  ```json
+  { "erro": "Utilizador ou password inválidos." }
+  ```
+
 - `404 Not Found`: produto inexistente.
 
   ```json
   { "erro": "Produto com id 999 não encontrado." }
   ```
 
+- `409 Conflict`: nome de utilizador já existe.
+
+  ```json
+  { "erro": "O nome de utilizador já existe" }
+  ```
+
 ## Estrutura
 
 ```
-model       -> entidade Produto
+model       -> entidades Produto e Utilizador
 repository  -> acesso à base de dados (Spring Data JPA)
-dto         -> ProdutoRequest, ProdutoPatchRequest, ProdutoResponse
-service     -> regras de negócio
-controller  -> endpoints REST
+dto         -> pedidos e respostas (produtos e autenticação)
+service     -> regras de negócio, AuthService e TokenService
+controller  -> endpoints REST (produtos e autenticação)
+config      -> SecurityConfig (JWT, rotas protegidas)
 exception   -> tratamento global de erros
-static      -> frontend (index.html, style.css, app.js)
+static      -> frontend (index.html, login.html, style.css, app.js, login.js)
 db/migration -> migrações Flyway
 ```
 
