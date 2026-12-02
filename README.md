@@ -71,6 +71,21 @@ Resposta do login:
 
 No frontend, o token fica guardado no `localStorage` e é enviado em cada pedido. Se expirar, o utilizador volta ao ecrã de login.
 
+### Papéis
+
+| Papel | Permissões |
+|-------|-----------|
+| `USER` | Listar, buscar, cadastrar e editar produtos. É o papel de quem se regista. |
+| `ADMIN` | Tudo o que o `USER` pode, mais excluir produtos (`DELETE /api/produtos/{id}`). |
+
+O papel vai dentro do token (claim `papel`), por isso só muda quando o utilizador volta a fazer login. O registo cria sempre contas `USER`; para promover um utilizador a administrador, executar na base de dados:
+
+```sql
+UPDATE utilizador SET papel = 'ADMIN' WHERE username = 'nome_do_utilizador';
+```
+
+No frontend, o botão Excluir só aparece aos administradores, mas quem faz a verificação real é o servidor.
+
 ## Endpoints de produtos
 
 | Método | URL | Descrição |
@@ -80,7 +95,7 @@ No frontend, o token fica guardado no `localStorage` e é enviado em cada pedido
 | GET | `/api/produtos/{id}` | Buscar por id |
 | PUT | `/api/produtos/{id}` | Actualizar todos os campos |
 | PATCH | `/api/produtos/{id}` | Actualizar só os campos enviados |
-| DELETE | `/api/produtos/{id}` | Excluir produto |
+| DELETE | `/api/produtos/{id}` | Excluir produto (só `ADMIN`) |
 
 A listagem devolve uma página: `content` (os produtos), `totalElements`, `totalPages` e `number` (página actual, a começar em 0).
 
@@ -108,6 +123,12 @@ A listagem devolve uma página: `content` (os produtos), `totalElements`, `total
 
   ```json
   { "erro": "Utilizador ou password inválidos." }
+  ```
+
+- `403 Forbidden`: o utilizador não tem permissão para a operação (por exemplo, `USER` a excluir).
+
+  ```json
+  { "erro": "Não tens permissão para esta operação." }
   ```
 
 - `404 Not Found`: produto inexistente.
