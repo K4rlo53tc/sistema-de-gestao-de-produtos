@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -41,5 +42,11 @@ public class GlobalExceptionHandler {
         Map<String, String> corpo = new HashMap<>();
         corpo.put("erro", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(corpo);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<Map<String, String>> handlerOrdenacaoInvalida(PropertyReferenceException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("erro", "Campo de ordenação inválido: " + ex.getPropertyName()));
     }
 }
