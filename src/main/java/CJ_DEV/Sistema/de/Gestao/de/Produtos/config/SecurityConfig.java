@@ -73,10 +73,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/", "/index.html", "/login.html",
                                 "/style.css", "/app.js", "/login.js").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/produtos/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversorJwt())))
-                .exceptionHandling(e -> e.accessDeniedHandler((pedido, resposta, excecao) -> {
+                        .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversorJwt())))
+                        .exceptionHandling(e -> e.accessDeniedHandler((pedido, resposta, excecao) -> {
                     resposta.setStatus(403);
                     resposta.setContentType("application/json;charset=UTF-8");
                     resposta.getWriter().write("{\"erro\": \"Não tens permissão para esta operação.\"}");

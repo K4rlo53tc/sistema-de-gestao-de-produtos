@@ -4,8 +4,10 @@ import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.ProdutoPatchRequest;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.ProdutoRequest;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.dto.ProdutoResponse;
 import CJ_DEV.Sistema.de.Gestao.de.Produtos.service.ProdutoService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/produtos")
 @RequiredArgsConstructor
@@ -28,7 +31,7 @@ public class ProdutoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     @GetMapping
-    public ResponseEntity<Page<ProdutoResponse>> listar(@PageableDefault (size = 10, sort = "id")Pageable pageable) {
+    public ResponseEntity<Page<ProdutoResponse>> listar(@ParameterObject @PageableDefault(size = 10, sort = "id") Pageable pageable) {
         return ResponseEntity.ok(produtoService.listarProdutos(pageable));
     }
 
