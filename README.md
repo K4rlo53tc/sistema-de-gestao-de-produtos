@@ -42,7 +42,14 @@ API REST para gerir produtos (cadastrar, listar, editar e excluir), protegida co
 ./gradlew test
 ```
 
-Testes unitários do `ProdutoService` (JUnit 5 e Mockito) e do `ProdutoController` (`@WebMvcTest` e `MockMvc`). O GitHub Actions corre-os a cada `push`.
+| Classe de teste | O que cobre |
+|-----------------|-------------|
+| `ProdutoServiceTest` | Regras do `ProdutoService` (JUnit 5 e Mockito) |
+| `ProdutoControllerTest` | Respostas HTTP do `ProdutoController`: 404, 400 e 201 (`@WebMvcTest` e `MockMvc`) |
+| `AuthServiceTest` | Registo (hash BCrypt e papel `USER`, username repetido) e login (token, password errada, utilizador inexistente) |
+| `ProdutoSegurancaTest` | Regras de acesso do `DELETE` com a `SecurityConfig` real: sem token 401, `USER` 403, `ADMIN` 204 |
+
+O GitHub Actions corre-os a cada `push` e em cada Pull Request.
 
 ## Autenticação
 
