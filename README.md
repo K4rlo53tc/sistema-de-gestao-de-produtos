@@ -4,6 +4,10 @@
 
 API REST para gerir produtos (cadastrar, listar, editar e excluir), protegida com autenticação JWT, e com um frontend simples em HTML, CSS e JavaScript servido pelo próprio Spring Boot.
 
+![Ecrã de produtos](docs/ecra-produtos.png)
+
+![Documentação Swagger](docs/swagger.png)
+
 ## Tecnologias
 
 - Java 21
