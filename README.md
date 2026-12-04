@@ -9,6 +9,7 @@ API REST para gerir produtos (cadastrar, listar, editar e excluir), protegida co
 - Java 21
 - Spring Boot (Web, Data JPA, Validation)
 - Spring Security e JWT (OAuth2 Resource Server)
+- Swagger / OpenAPI (springdoc)
 - PostgreSQL
 - Flyway
 - Gradle
@@ -35,6 +36,18 @@ API REST para gerir produtos (cadastrar, listar, editar e excluir), protegida co
    ```
 
 6. Abrir `http://localhost:8080/` no browser, criar uma conta no ecrã de login e entrar.
+
+## Documentação da API (Swagger)
+
+Com a aplicação a correr, a documentação interactiva está em `http://localhost:8080/swagger-ui.html`.
+
+Para testar os endpoints de produtos:
+
+1. Em `POST /api/auth/login`, fazer login e copiar o valor do `token`.
+2. Clicar em **Authorize**, colar o token (sem escrever "Bearer") e confirmar.
+3. Executar os pedidos com **Try it out**.
+
+A especificação OpenAPI em JSON fica em `/v3/api-docs`.
 
 ## Testes
 
@@ -136,6 +149,12 @@ A listagem devolve uma página: `content` (os produtos), `totalElements`, `total
 
   ```json
   { "erro": "Não tens permissão para esta operação." }
+  ```
+
+- `400 Bad Request` também para um campo de ordenação inválido (`?sort=xyz`):
+
+  ```json
+  { "erro": "Campo de ordenação inválido: xyz" }
   ```
 
 - `404 Not Found`: produto inexistente.
